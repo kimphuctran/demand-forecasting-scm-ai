@@ -69,12 +69,19 @@ details{margin:22px 0 45px;color:var(--dim);max-width:890px}summary{cursor:point
 .axis,.chartRow{grid-template-columns:60px 1fr 49px;gap:10px;padding-inline:5px}.chartRow{font-size:13px}.chartRow b:last-child{font-size:14px}.ticks span{font-size:11px}
 .legend{font-size:12px}.card{padding:16px}select{font-size:16px}h2{font-size:25px}}
 </style>
+<style>
+.kpt-picker{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:0 auto;max-width:1280px;padding:8px 16px;font:600 14px/1.4 system-ui,sans-serif;color:#173653}
+.kpt-picker select{font:inherit;text-transform:none;letter-spacing:normal;color:inherit;background:white;border:1px solid #8a9eae;border-radius:6px;min-height:36px;width:auto;max-width:100%;padding:5px 10px;cursor:pointer}
+.kpt-picker select:focus-visible{outline:3px solid #21909c;outline-offset:2px}
+@media print{.kpt-picker{display:none}}
+header .kpt-picker{margin-left:auto;margin-right:0;padding:0}@media(max-width:600px){header .kpt-picker span{position:absolute;clip-path:inset(50%)}header .kpt-picker select{padding-inline:3px;font-size:13px}}
+</style>
 </head>
 <body>
 <header>
 <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="8" fill="#172e35"/><path d="M7 10l7 6 7-6 7 6 7-6M7 19l7 6 7-6 7 6 7-6M7 28l7 6 7-6 7 6 7-6" stroke="#90d5bb" stroke-width="3" fill="none"/><path d="M21 19l7 6 7-6" stroke="#f6cd78" stroke-width="3" fill="none"/></svg>
 <div><b>ENSAIT · Université de Lille</b><small>Kim Phuc Tran</small></div>
-<div class="lang"><button lang="en" id="en" aria-label="English">EN</button><button lang="fr" id="fr" aria-label="Français">FR</button></div>
+<label class="kpt-picker"><span>Language</span><select><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select></label>
 </header>
 <main>
 <div class="intro">
@@ -98,6 +105,101 @@ details{margin:22px 0 45px;color:var(--dim);max-width:890px}summary{cursor:point
 <details><summary id="helpTitle"></summary><div id="help"></div></details>
 <noscript>Enable JavaScript to run this lab. Activez JavaScript pour lancer ce TP.</noscript>
 </main>
+<script>
+/* Local interface messages. # represents one value computed by the model. */
+(() => {
+  const names = {en:'English',fr:'Français',vi:'Tiếng Việt',nl:'Nederlands'};
+  const messages = {
+    "Black": ["Đen", "Zwart"],
+    "Beige": ["Be", "Beige"],
+    "Recycled wool sweater  /  Synthetic case": ["Áo len tái chế / Tình huống mô phỏng", "Trui van gerecyclede wol / Simulatie"],
+    "Would you change the model’s forecast? Pick a target week, record your estimate and reveal sales. Then check whether a stockout hid part of the demand.": ["Bạn có điều chỉnh dự báo của mô hình không? Chọn tuần cần dự báo, ghi ước tính rồi xem doanh số. Kiểm tra xem việc hết hàng có che khuất một phần nhu cầu hay không.", "Zou je de modelprognose bijstellen? Kies een doelweek, noteer je schatting en bekijk de verkoop. Ga na of een voorraadtekort een deel van de vraag heeft verhuld."],
+    "Store": ["Cửa hàng", "Winkel"],
+    "Colour": ["Màu sắc", "Kleur"],
+    "Last observed week · Monday": ["Tuần quan sát cuối · Thứ Hai", "Laatste waarnemingsweek · maandag"],
+    "Horizon in weeks": ["Số tuần dự báo", "Horizon in weken"],
+    "Previous origin": ["Mốc trước", "Vorig startpunt"],
+    "Next origin": ["Mốc tiếp theo", "Volgend startpunt"],
+    "Methods and rules of the replay": ["Phương pháp và quy tắc mô phỏng", "Methode en spelregels"],
+    "Each date is a Monday. The forecast is issued after the last observed week closes. All planned discounts are known four weeks ahead. All rows in the chart share that origin. Only targets in the final 20 test weeks are available. Each horizon has its own gradient boosting model for sales. The seasonal reference uses the same series 52 weeks before the target.": ["Các ngày đều là thứ Hai. Dự báo được lập sau khi tuần quan sát cuối cùng kết thúc. Mức giảm giá dự kiến được biết trước bốn tuần. Mọi dòng trong biểu đồ có cùng mốc dự báo. Chỉ có thể chọn tuần đích trong 20 tuần kiểm thử cuối. Mỗi kỳ hạn có một mô hình tăng cường gradient riêng để dự báo lượng bán. Dự báo mùa vụ dùng giá trị của cùng chuỗi trước tuần đích 52 tuần.", "Elke datum is een maandag. De prognose volgt na afloop van de laatst waargenomen week. Kortingen zijn vier weken vooraf bekend. Alle rijen in de grafiek hebben hetzelfde startpunt. Je kunt alleen kiezen uit de laatste 20 testweken. Elke horizon heeft een eigen gradientboostingmodel voor de verkoop. De seizoensreferentie gebruikt dezelfde reeks van 52 weken vóór de doelweek."],
+    "The shaded range is an empirical 80% sales interval calibrated separately for each horizon. This is a target coverage across cases, not a guarantee for this sweater or for four weeks together. Sales can match capacity without lost demand. The simulated demand is available only for diagnosis. It is never the score target.": ["Vùng tô màu là khoảng dự báo thực nghiệm 80% cho lượng bán, được hiệu chỉnh riêng theo kỳ hạn. Đây là mức bao phủ mục tiêu trên nhiều trường hợp, không đảm bảo cho riêng mẫu áo này hay đồng thời bốn tuần. Bán hết hàng vẫn có thể đáp ứng đủ nhu cầu. Nhu cầu mô phỏng chỉ dùng để phân tích, không dùng để chấm điểm.", "De gekleurde band is een empirisch 80%-interval voor de verkoop, per horizon gekalibreerd. De beoogde dekking geldt over alle gevallen, zonder garantie voor deze trui of voor vier weken tegelijk. De verkoop kan de capaciteit bereiken zonder gemiste vraag. De gesimuleerde vraag dient uitsluitend voor diagnose en telt nooit mee voor de score."],
+    "Once you reveal a target, earlier origins in that store and colour become review-only. Other series can share events, so the exercise is for practice. Use the notebooks for a controlled evaluation. Scores use stored values before display rounding. Keep the model value by leaving the entry blank.": ["Sau khi xem kết quả, bạn chỉ có thể xem lại các mốc trước đó của cùng cửa hàng và màu sắc. Các chuỗi có thể chịu tác động chung nên bài tập này chỉ để luyện tập. Hãy dùng notebook để đánh giá có kiểm soát. Điểm dùng số liệu trước khi làm tròn. Để trống để giữ dự báo của mô hình.", "Na het bekijken van de uitkomst kun je eerdere startpunten voor dezelfde winkel en kleur alleen nog terugkijken. Gebeurtenissen kunnen meerdere reeksen beïnvloeden. Dit is dus een oefening. Gebruik de notebooks voor een gecontroleerde evaluatie. De score gebruikt onafgeronde waarden. Laat het veld leeg om de modelprognose te behouden."],
+    "Weekly sales outlook": ["Dự báo lượng bán theo tuần", "Verkoopprognose per week"],
+    "Units": ["Sản phẩm", "Stuks"],
+    "80% interval": ["Khoảng 80%", "80%-interval"],
+    "Seasonal": ["Mùa vụ", "Seizoen"],
+    "Sales": ["Lượng bán", "Verkoop"],
+    "Target": ["Tuần đích", "Doelweek"],
+    "Model": ["Mô hình", "Model"],
+    "Choose a row to inspect a forecast made at the same origin. Each interval describes one target week.": ["Chọn một dòng để xem dự báo lập tại cùng thời điểm. Mỗi khoảng ứng với một tuần đích.", "Kies een rij voor een prognose met hetzelfde startpunt. Elk interval hoort bij één doelweek."],
+    "Some horizons fall outside the test window.": ["Một số kỳ hạn nằm ngoài giai đoạn kiểm thử.", "Sommige horizonten vallen buiten de testperiode."],
+    "forecast units": ["sản phẩm dự báo", "voorspelde stuks"],
+    "Seasonal reference": ["Tham chiếu mùa vụ", "Seizoensreferentie"],
+    "Planned discount": ["Mức giảm giá dự kiến", "Geplande korting"],
+    "Next eligible origin": ["Mốc hợp lệ tiếp theo", "Volgend geldig startpunt"],
+    "Choose another store or colour to continue.": ["Chọn cửa hàng hoặc màu khác để tiếp tục.", "Kies een andere winkel of kleur om door te gaan."],
+    "Your sales forecast · units": ["Dự báo của bạn · số sản phẩm", "Jouw verkoopprognose · stuks"],
+    "Leave blank to keep": ["Để trống để giữ", "Laat leeg voor"],
+    "Reason for your choice": ["Lý do lựa chọn", "Reden voor je keuze"],
+    "What evidence supports your estimate?": ["Bạn dựa vào bằng chứng nào để ước tính?", "Waarop baseer je je schatting?"],
+    "Lock forecast & reveal sales": ["Chốt dự báo và xem lượng bán", "Prognose vastleggen en verkoop tonen"],
+    "Give a reason.": ["Hãy nêu lý do.", "Geef een reden."],
+    "Review only. You have already seen later sales in this series.": ["Chỉ xem lại. Bạn đã xem lượng bán ở các tuần sau của chuỗi này.", "Alleen terugkijken. Je hebt latere verkoopcijfers in deze reeks al gezien."],
+    "Reveal sales without scoring": ["Xem lượng bán, không tính điểm", "Verkoop tonen zonder score"],
+    "within interval": ["trong khoảng", "binnen interval"],
+    "outside interval": ["ngoài khoảng", "buiten interval"],
+    "Absolute error": ["Sai số tuyệt đối", "Absolute fout"],
+    "seasonal": ["mùa vụ", "seizoen"],
+    "model": ["mô hình", "model"],
+    "Your estimate": ["Ước tính của bạn", "Jouw schatting"],
+    "error": ["sai số", "fout"],
+    "Review only · unscored": ["Chỉ xem lại · không tính điểm", "Terugblik · geen score"],
+    "Simulated demand": ["Nhu cầu mô phỏng", "Gesimuleerde vraag"],
+    "Capacity reached": ["Đã đạt giới hạn cung ứng", "Capaciteit bereikt"],
+    "No stock constraint": ["Không bị giới hạn bởi tồn kho", "Geen voorraadbeperking"],
+    "unmet units": ["sản phẩm chưa đáp ứng", "stuks tekort"],
+    "Reveal simulated demand": ["Xem nhu cầu mô phỏng", "Gesimuleerde vraag tonen"],
+    "Series": ["Chuỗi", "Reeks"],
+    "Origin": ["Mốc dự báo", "Startpunt"],
+    "Yours": ["Của bạn", "Van jou"],
+    "Reason": ["Lý do", "Reden"],
+    "Forecast journal": ["Nhật ký dự báo", "Prognoselogboek"],
+    "Download CSV": ["Tải CSV", "CSV downloaden"],
+    "Forecast value added (FVA) equals the model’s absolute error minus yours. A positive value means your edit reduced the sales error. Download your entries before reloading.": ["Giá trị gia tăng của dự báo (FVA) bằng sai số tuyệt đối của mô hình trừ sai số tuyệt đối của bạn. Giá trị dương nghĩa là điều chỉnh của bạn đã giảm sai số dự báo lượng bán. Hãy tải nhật ký trước khi tải lại trang.", "De toegevoegde waarde van de prognose (FVA) is de absolute modelfout min jouw absolute fout. Bij een positieve waarde heeft je aanpassing de verkoopfout verkleind. Download je invoer voordat je de pagina vernieuwt."],
+    "Mean FVA": ["FVA trung bình", "Gemiddelde FVA"],
+    "scored": ["đã tính điểm", "beoordeeld"],
+    "Demand Forecasting in SCM with AI": ["Dự báo nhu cầu trong chuỗi cung ứng bằng AI", "Vraagvoorspelling met AI in de toeleveringsketen"]
+  };
+  const preference = 'kpt-lab-language';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(preference); } catch {}
+  const languages = Object.keys(names);
+  let language = [requested, saved, 'en'].find(id => languages.includes(id));
+  const picker = document.querySelector('.kpt-picker select');
+  const label = document.querySelector('.kpt-picker span');
+  function choose() {
+    document.documentElement.lang = language;
+    picker.value = language;
+    label.textContent = ['Language','Langue','Ngôn ngữ','Taal'][languages.indexOf(language)];
+    if(ready) render();
+  }
+  picker.addEventListener('change', () => {
+    language = picker.value;
+    try { localStorage.setItem(preference, language); } catch {}
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', language);
+      window.history.replaceState(window.history.state,'',url);
+    } catch {}
+    choose();
+  });
+  window.labMessage = (en,fr) => language==='en' ? en : language==='fr' ? fr : messages[en]?.[language==='vi'?0:1] ?? en;
+  let ready=false;
+  choose();
+  ready=true;
+})();
+</script>
 <script src="data/replay.js"></script>
 <script>
 'use strict';
@@ -108,11 +210,11 @@ if(!window.REPLAY){
 }
 const {stores,colors,dates,rows}=window.REPLAY;
 const list=[...new Set(rows.map(r=>r[0]))].sort((a,b)=>a-b);
-let fr=false, city=0, color=0, origin=list.includes(135)?135:list[0], h=1;
+let city=0, color=0, origin=list.includes(135)?135:list[0], h=1;
 // Each round is keyed to the exact forecast vintage. Never interpolate a student's text as markup.
 const drafts=new Map(), rounds=new Map(), seen=new Map();
-const t=(en,frText)=>fr?frText:en;
-const lang=()=>fr?'fr-FR':'en-GB';
+const t=(en,frText)=>window.labMessage(en,frText);
+const lang=()=>({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[document.documentElement.lang];
 const n=(x,p=2)=>Number(x).toLocaleString(lang(),{minimumFractionDigits:p,maximumFractionDigits:p});
 const fmt=(idx,year=false)=>new Date(dates[idx]+'T12:00:00Z').toLocaleDateString(lang(),{day:'numeric',month:year?'long':'short',year:year?'numeric':undefined,timeZone:'UTC'});
 const colour=i=>i===0?t('Black','Noir'):t('Beige','Beige');
@@ -126,8 +228,9 @@ const abs=(a,b)=>Number(Math.abs(a-b).toFixed(8));
 const fva=entry=>Number((abs(entry.r[8],entry.r[4])-abs(entry.edit,entry.r[4])).toFixed(8));
 const signed=x=>(x>.000001?'+':'')+n(Math.abs(x)<.005?0:x);
 function render(){
-  document.documentElement.lang=fr?'fr':'en';
-  $('en').setAttribute('aria-pressed',!fr); $('fr').setAttribute('aria-pressed',fr);
+  document.querySelector('h1').textContent=t('Demand Forecasting in SCM with AI','Prévision de la demande par IA en logistique');
+  document.title=document.querySelector('h1').textContent+' · ENSAIT';
+
   $('kicker').textContent=t('Recycled wool sweater  /  Synthetic case','Pull en laine recyclée  /  Cas simulé');
   $('subtitle').textContent=t('Would you change the model’s forecast? Pick a target week, record your estimate and reveal sales. Then check whether a stockout hid part of the demand.','Faut-il corriger la prévision du modèle ? Choisissez une semaine, notez votre estimation et découvrez les ventes. Vérifiez ensuite si une rupture a masqué une partie de la demande.');
   $('sl').textContent=t('Store','Magasin'); $('cl').textContent=t('Colour','Couleur');
@@ -235,8 +338,8 @@ function journal(){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forecast-journal.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   };
 }
-$('en').onclick=()=>{fr=false;render()};
-$('fr').onclick=()=>{fr=true;render()};
+
+
 $('origin').onchange=e=>{origin=Number(e.target.value);render()};
 $('store').onchange=e=>{city=Number(e.target.value);render()};
 $('color').onchange=e=>{color=Number(e.target.value);render()};
