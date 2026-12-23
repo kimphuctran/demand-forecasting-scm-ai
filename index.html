@@ -81,7 +81,7 @@ header .kpt-picker{margin-left:auto;margin-right:0;padding:0}@media(max-width:60
 <header>
 <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="8" fill="#172e35"/><path d="M7 10l7 6 7-6 7 6 7-6M7 19l7 6 7-6 7 6 7-6M7 28l7 6 7-6 7 6 7-6" stroke="#90d5bb" stroke-width="3" fill="none"/><path d="M21 19l7 6 7-6" stroke="#f6cd78" stroke-width="3" fill="none"/></svg>
 <div><b>ENSAIT · Université de Lille</b><small>Kim Phuc Tran</small></div>
-<label class="kpt-picker"><span>Language</span><select><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select></label>
+<label class="kpt-picker"><span>Language</span><select><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="nl" value="nl">Nederlands</option><option lang="vi" value="vi">Tiếng Việt</option></select></label>
 </header>
 <main>
 <div class="intro">
@@ -170,12 +170,9 @@ header .kpt-picker{margin-left:auto;margin-right:0;padding:0}@media(max-width:60
     "scored": ["đã tính điểm", "beoordeeld"],
     "Demand Forecasting in SCM with AI": ["Dự báo nhu cầu trong chuỗi cung ứng bằng AI", "Vraagvoorspelling met AI in de toeleveringsketen"]
   };
-  const preference = 'kpt-lab-language';
   const requested = new URL(location.href).searchParams.get('lang');
-  let saved;
-  try { saved = localStorage.getItem(preference); } catch {}
   const languages = Object.keys(names);
-  let language = [requested, saved, 'en'].find(id => languages.includes(id));
+  let language = languages.includes(requested) ? requested : 'en';
   const picker = document.querySelector('.kpt-picker select');
   const label = document.querySelector('.kpt-picker span');
   function choose() {
@@ -186,7 +183,6 @@ header .kpt-picker{margin-left:auto;margin-right:0;padding:0}@media(max-width:60
   }
   picker.addEventListener('change', () => {
     language = picker.value;
-    try { localStorage.setItem(preference, language); } catch {}
     try {
       const url = new URL(location.href);
       url.searchParams.set('lang', language);
