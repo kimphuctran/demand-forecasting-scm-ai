@@ -1,12 +1,14 @@
 # Demand Forecasting in SCM with AI
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 **Kim Phuc Tran · ENSAIT – Université de Lille**
 
 [Download the interactive lab](https://github.com/kimphuctran/demand-forecasting-scm-ai/archive/refs/heads/master.zip) · [Guide en français](docs/guide-fr.md) · [Student brief](docs/student-brief.md) · [Start in Colab](https://colab.research.google.com/github/kimphuctran/demand-forecasting-scm-ai/blob/master/notebooks/01_issue_time.ipynb)
 
-[![English and French interactive forecast lab. Four weekly predictions for black sweaters in Lille, seasonal references, prediction intervals and an editable forecast.](docs/forecast-lab.jpg)](https://github.com/kimphuctran/demand-forecasting-scm-ai/archive/refs/heads/master.zip)
+[![Interactive forecast lab in four languages. Four weekly predictions for black sweaters in Lille, seasonal references, prediction intervals and an editable forecast.](docs/forecast-lab.jpg)](https://github.com/kimphuctran/demand-forecasting-scm-ai/archive/refs/heads/master.zip)
 
-*Select a forecast, record your estimate and reveal the outcome. The image links to the ZIP. Extract it and open `index.html` beside its `data` folder. Choose **FR** for French. The simulation runs offline.*
+*Select a forecast, record your estimate and reveal the outcome. The image links to the ZIP. Extract it and open `index.html` beside its `data` folder. Choose English, Français, Nederlands or Tiếng Việt in the language menu. English is the default. The simulation runs offline.*
 
 A retailer sells a recycled-wool sweater in black and beige in Lille, Paris, Lyon, Nantes and Strasbourg. A week with 50 sales could mean 50 requests, or 80 requests and only 50 sweaters available. **Which quantity did the model learn to predict?**
 
